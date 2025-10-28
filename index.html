@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>별똥별 잡기 게임 ✨</title>
+<style>
+  body {
+    margin: 0;
+    background: linear-gradient(to bottom, #000010, #000030);
+    overflow: hidden;
+    font-family: 'Courier New', monospace;
+    color: white;
+    text-align: center;
+    image-rendering: pixelated;
+  }
+
+  h1 {
+    margin: 10px 0 5px;
+    font-size: 24px;
+  }
+
+  #game {
+    position: relative;
+    width: 100vw;
+    height: 80vh;
+    overflow: hidden;
+    border: 2px solid #fff;
+    background: radial-gradient(#001030, #000010);
+    cursor: crosshair;
+  }
+
+  .star {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background: yellow;
+    border-radius: 50%;
+    box-shadow: 0 0 8px 3px #fff;
+    animation: fall linear;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(100vh); opacity: 0; }
+  }
+
+  #score, #timer {
+    font-size: 18px;
+    margin: 5px;
+  }
+
+  #wish {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #fffd9a;
+    font-size: 28px;
+    text-shadow: 0 0 8px #fff;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+
+  #startBtn {
+    background: #ffea7c;
+    border: 2px solid #fff;
+    color: #000;
+    font-weight: bold;
+    padding: 8px 16px;
+    margin-top: 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  #startBtn:hover {
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+  <h1>🌠 별똥별 잡기 게임 🌠</h1>
+  <div id="score">점수: 0</div>
+  <div id="timer">남은 시간: 20초</div>
+  <button id="startBtn">게임 시작</button>
+  <div id="game"></div>
+  <div id="wish">Make a wish! 💫</div>
+
+  <script>
+    const game = document.getElementById("game");
+    const scoreDisplay = document.getElementById("score");
+    const timerDisplay = document.getElementById("timer");
+    const wishText = document.getElementById("wish");
+    const startBtn = document.getElementById("startBtn");
+
+    let score = 0;
+    let timeLeft = 20;
+    let gameInterval, timerInterval;
+    let gameActive = false;
+
+    function createStar() {
+      if (!gameActive) return;
+
+      const star = document.createElement("div");
+      star.classList.add("star");
+
+      // 크기와 위치 랜덤
+      const size = Math.random() * 10 + 14; // 14~24px
+      star.style.width = size + "px";
+      star.style.height = size + "px";
+      star.style.left = Math.random() * (window.innerWidth - size) + "px";
+
+      // 천천히 떨어지게 (3~5초)
+      const duration = Math.random() * 2 + 3;
+      star.style.animationDuration = duration + "s";
+
+      // 클릭 판정 여유 (크게)
+      star.style.cursor = "pointer";
+      star.style.transform = "scale(1.2)";
+
+      game.appendChild(star);
+
+      // 클릭 이벤트
+      star.addEventListener("click", (e) => {
+        e.stopPropagation(); // 중복 이벤트 방지
+        if (!gameActive) return;
+        score++;
+        scoreDisplay.textContent = "점수: " + score;
+        showWish();
+        star.remove();
+      });
+
+      // 일정 시간 후 삭제
+      setTimeout(() => {
+        if (star.parentNode) star.remove();
+      }, duration * 1000);
+    }
+
+    function showWish() {
+      wishText.style.opacity = 1;
+      setTimeout(() => {
+        wishText.style.opacity = 0;
+      }, 600);
+    }
+
+    function startGame() {
+      if (gameActive) return;
+      score = 0;
+      timeLeft = 20;
+      scoreDisplay.textContent = "점수: 0";
+      timerDisplay.textContent = "남은 시간: 20초";
+      gameActive = true;
+      startBtn.style.display = "none";
+
+      // 별 생성 간격 느리게 (0.8초마다)
+      gameInterval = setInterval(createStar, 800);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = "남은 시간: " + timeLeft + "초";
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+    }
+
+    function endGame() {
+      gameActive = false;
+      clearInterval(gameInterval);
+      clearInterval(timerInterval);
+      document.querySelectorAll(".star").forEach(star => star.remove());
+      startBtn.style.display = "inline-block";
+      alert("게임 종료! 당신의 점수는 " + score + "점 ⭐");
+    }
+
+    startBtn.addEventListener("click", startGame);
+  </script>
+</body>
+</html>
